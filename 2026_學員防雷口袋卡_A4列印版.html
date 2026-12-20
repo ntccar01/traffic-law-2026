@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2026 交通新制防雷口袋卡｜A4 單頁學員講義</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 螢幕預覽列印工具列（列印時自動隱藏） */
+  .toolbar {
+    width: 210mm;
+    max-width: 100%;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .toolbar span { font-size: 0.92rem; color: #cbd5e1; }
+  .print-btn {
+    background: #f59e0b;
+    color: #0f172a;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: #fbbf24; }
+
+  /* A4 紙張容器 */
+  .sheet {
+    width: 210mm;
+    min-height: 277mm;
+    background: #ffffff;
+    padding: 10mm 11mm;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* 頁首 */
+  .top-banner {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid #f59e0b;
+  }
+  .top-banner h1 { font-size: 17pt; font-weight: 900; letter-spacing: 0.5px; }
+  .top-banner p { font-size: 9pt; color: #cbd5e1; margin-top: 2px; }
+  .top-tag {
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 9.5pt;
+    padding: 5px 10px;
+    border-radius: 6px;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  /* 區塊標題 */
+  .sec-box {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 8px 11px;
+  }
+  .sec-title {
+    font-size: 11pt;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+  .sec-hint { font-size: 8.5pt; color: #475569; font-weight: 700; }
+
+  /* 區塊 1：估價填空表 */
+  .fill-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.2pt;
+  }
+  .fill-table th, .fill-table td {
+    border: 1px solid #cbd5e1;
+    padding: 4.5px 7px;
+    text-align: left;
+  }
+  .fill-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #1e293b;
+  }
+  .blank-line {
+    display: inline-block;
+    border-bottom: 1.5px solid #0f172a;
+    min-width: 68px;
+    text-align: center;
+    color: transparent;
+  }
+  .red-txt { color: #b91c1c; font-weight: 800; }
+
+  /* 區塊 2：三大地雷自檢 */
+  .mine-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .mine-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #dc2626;
+    border-radius: 6px;
+    padding: 5.5px 8px;
+    font-size: 9.2pt;
+    line-height: 1.4;
+  }
+  .chk {
+    width: 14px;
+    height: 14px;
+    border: 1.8px solid #0f172a;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: #fff;
+  }
+
+  /* 區塊 3：帶回家提醒家人 雙欄速查 */
+  .family-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .f-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 8.6pt;
+    line-height: 1.42;
+  }
+  .f-card h4 {
+    font-size: 9.4pt;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .f-date {
+    font-size: 7.6pt;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+
+  /* 底部金句 */
+  .footer-gold {
+    margin-top: auto;
+    background: #0f172a;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .gold-list { font-size: 8.8pt; line-height: 1.45; }
+  .gold-list strong { color: #fde047; }
+  .note-mini { font-size: 7.5pt; color: #94a3b8; text-align: right; white-space: nowrap; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none !important; }
+    .sheet {
+      width: 100%;
+      min-height: auto;
+      padding: 0;
+      box-shadow: none;
+    }
+    .top-banner, .footer-gold, .mine-item, .f-card, .fill-table th {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>📄 A4 單頁排版完成｜建議列印設定：紙張 A4、邊界「預設」、勾選「背景圖形」（黑白影印也清晰）</span>
+  <button class="print-btn" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+</div>
+
+<div class="sheet">
+  <!-- 頁首 -->
+  <div class="top-banner">
+    <div>
+      <h1>🛡️ 2025–2026 交通新制防雷口袋卡</h1>
+      <p>道安講習 20 分鐘速覽隨堂講義｜請帶回家貼冰箱、提醒全家人，省荷包・保愛車・避前科！</p>
+    </div>
+    <div class="top-tag">一般違規班<br/>酒駕防制班</div>
+  </div>
+
+  <!-- 區塊 1：課堂互動估價填空 -->
+  <div class="sec-box">
+    <div class="sec-title">
+      <span>一、課堂估價挑戰：2026 新制罰鍰到底漲了多少？（先猜再填！）</span>
+      <span class="sec-hint">搭配大螢幕翻牌填寫</span>
+    </div>
+    <table class="fill-table">
+      <thead>
+        <tr>
+          <th style="width:30%;">違規項目（施行日）</th>
+          <th style="width:24%;">修正前規定</th>
+          <th style="width:22%;">新制罰鍰（填寫）</th>
+          <th style="width:24%;">關鍵加重處分</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>1. 汽機車毒駕／拒測</b>（2026/10/31）</td>
+          <td>機 1.5~9 萬／汽 3~12 萬／拒 18 萬</td>
+          <td>機<span class="blank-line">12萬</span>／汽<span class="blank-line">15萬</span>／拒<span class="blank-line">27萬</span></td>
+          <td><span class="red-txt">不管車主是誰一律沒收</span>、吊銷 3 年、乘客連罰</td>
+        </tr>
+        <tr>
+          <td><b>2. 腳踏車／YouBike／微電車酒毒駕</b>（10/31）</td>
+          <td>酒毒駕 1,200~2,400／拒測 4,800</td>
+          <td>酒毒<span class="blank-line">2400~12000</span>／拒<span class="blank-line">24000</span></td>
+          <td>暴漲 5 倍、YouBike 停權 2 年</td>
+        </tr>
+        <tr>
+          <td><b>3. 無照駕駛（含吊扣／吊銷期）</b>（2026/01/31）</td>
+          <td>汽機車 6,000 ~ 12,000 元</td>
+          <td>機<span class="blank-line">1.8~3.6萬</span>／汽<span class="blank-line">3.6~6萬</span></td>
+          <td><span class="red-txt">當場拖吊扣車</span>、大車車主與駕駛各罰 4~8 萬</td>
+        </tr>
+        <tr>
+          <td><b>4. 掛假車牌（偽造／偷改／冒領）</b>（2025/09/30）</td>
+          <td>只罰車主 3,600 ~ 10,800 元</td>
+          <td>車主固定 <span class="blank-line">72000</span> 元</td>
+          <td>明知還開罰 3.6 萬；冒用他牌／累犯<span class="red-txt">沒收銷毀</span></td>
+        </tr>
+        <tr>
+          <td><b>5. 沒讓行人撞傷人</b>（2025/06/30）</td>
+          <td>撞成輕傷 7,200 元起</td>
+          <td>輕傷 <span class="blank-line">18000</span>／重傷死 <span class="blank-line">36000</span></td>
+          <td>吊扣／吊銷駕照；學校醫院沒減速撞人加刑 1/2</td>
+        </tr>
+        <tr>
+          <td><b>6. 騎車滑手機／邊開邊抽菸</b>（2026/03/31）</td>
+          <td>機車滑手機 1,000／抽菸 600</td>
+          <td>全面漲到 <span class="blank-line">1200</span> 元</td>
+          <td>汽車滑手機 3,000；<b>停紅燈滑手機抽菸也算！</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 區塊 2：三大生活地雷自檢 -->
+  <div class="sec-box">
+    <div class="sec-title">
+      <span>二、8 成民眾都會猜錯！三大生活地雷防身自檢</span>
+      <span class="sec-hint">讀完請在左方 □ 打勾確認</span>
+    </div>
+    <div class="mine-grid">
+      <div class="mine-item">
+        <div class="chk"></div>
+        <div><b>【絕不隨便借車／不亂搭車】</b>2026/10/31 起，毒駕或拒測<b>「不管車主是誰，車子一律沒收歸國庫」</b>；滿 18 歲乘客明知對方吸毒仍搭車，一起罰 <b>6,000～15,000 元</b>；<b>就算沒開車，吸毒被警察查到也會先把駕照吊銷 2 年</b>。</div>
+      </div>
+      <div class="mine-item">
+        <div class="chk"></div>
+        <div><b>【喝酒絕不騎橘色 YouBike 2.0E／微電車】</b>黃色純人力腳踏車只罰錢停權，但<b>橘色電輔車和微電車有馬達，法律上算「動力車」</b>，酒測吹到 <b>0.25</b> 直接依<b>公共危險罪</b>送地檢署（最重關 3 年、罰 30 萬），直接背刑事前科！</div>
+      </div>
+      <div class="mine-item">
+        <div class="chk"></div>
+        <div><b>【別踩強制回來上課的紅線】</b>2026/03/31 起，「闖紅燈、沒紅綠燈路口沒禮讓、斑馬線／學校醫院沒減速」1 年內累計 <b>3 次</b>（大客貨車司機 <b>2 次</b>），強制自費 600 元上 3 小時課。<b>2026/09/30 起再犯班大加長：一般再犯 6 小時（1,200 元）、酒駕再犯 15 小時（3,000 元）、未滿 18 歲無照再犯 6 小時（爸媽／監護人要一起來）</b>。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 區塊 3：帶回家提醒家人（2026 民生速查） -->
+  <div class="sec-box">
+    <div class="sec-title">
+      <span>三、帶回家提醒全家人！2026 民生交通新制 8 大速查</span>
+      <span class="sec-hint">圈出跟自己／家人有關的項目</span>
+    </div>
+    <div class="family-grid">
+      <div class="f-card">
+        <h4>👵 長輩換照降到 70 歲＆重病查核 <span class="f-date">05/31 & 12/31</span></h4>
+        • 70～74 歲：體檢＋2 小時免費課（<b>不用考記憶力測驗</b>、2 年緩衝）。<br/>
+        • 75 歲以上有違規車禍（2026/12/31起）：換照要自費上 2 小時專屬駕訓。<br/>
+        • 健康查核新制：跨機關比對重病／失能，不來重檢<b>直接把駕照作廢</b>。
+      </div>
+      <div class="f-card">
+        <h4>🪪 機車考照放鳥鎖帳＆路考變嚴 <span class="f-date">2026/01～06</span></h4>
+        • 預約沒去第 1 次鎖帳 <b>15 天</b>、2 次 30 天、3 次 60 天（<b>當天早上 7 點前</b>上網取消免罰）。<br/>
+        • 筆試不再考是非題；路考沒讓行人／沒看死角／大車沒指差確認直接出局；吊銷禁考 3 年以上重考須先上駕訓班。
+      </div>
+      <div class="f-card">
+        <h4>🕶️ 新車隔熱紙不能太黑＆改裝排氣管 <span class="f-date">02/28 上路</span></h4>
+        • <b>舊車不受影響</b>！2026/02/28 後新領牌新車：前擋透光 <b>≥70%</b>、前側窗 <b>≥40%</b>（計程車／娃娃車全車側後窗 ≥40%）。<br/>
+        • 改裝非原廠排氣管要認證登記，沒登記加重罰 <b>3,600 元</b>還要限期驗車。
+      </div>
+      <div class="f-card">
+        <h4>🛵 新興「駕艙機車」（有車殼三輪車） <span class="f-date">06/30 生效</span></h4>
+        • 掛白牌機車牌，但一定要拿<b>汽車駕照</b>才能開（只拿機車駕照開罰 6 千～1.2 萬）。<br/>
+        • <b>不用戴安全帽、但全車都要繫安全帶</b>；可直接左轉、停汽車格，但<b>絕對不能上國道和快速公路</b>。
+      </div>
+      <div class="f-card">
+        <h4>✈️ 桃園機場接機 3 分鐘科技執法 <span class="f-date">08/01 開罰</span></h4>
+        • 第一、二航廈入境接機車道停等<b>超過 3 分鐘</b>自動罰 <b>600～1,200 元</b>（接送未滿 7 歲小孩或行動不便者上下車例外）。<br/>
+        • 💡 先停進航廈停車場享<b>前 30 分鐘免費</b>，等親友出來再進接送區！
+      </div>
+      <div class="f-card">
+        <h4>🅿️ 北市久停縮到 10 天＆雙北微電車 <span class="f-date">2026 新制</span></h4>
+        • 北市公有車格（含白線免費格）：停滿 <b>10 天貼單＋5 天＝第 16 天直接拖吊</b>，小車拖吊費漲到 1,500 元。<br/>
+        • 雙北微電車全面禁騎人行道及河濱自行車道（罰 300～1,200）；北北桃租 YouBike 要先免費保傷害險才能借。
+      </div>
+      <div class="f-card">
+        <h4>🚌 遊覽車司機打卡＆抽血不脫罪 <span class="f-date">01/01 & 03/31</span></h4>
+        • 全台遊覽車強制裝<b>司機識別器</b>控管工時，防止疲勞駕駛。<br/>
+        • 酒毒駕送醫抽血，報告交給警方才開始算 2 個月開單期，不怕等報告變免罰。
+      </div>
+      <div class="f-card">
+        <h4>♿ 坐輪椅友善、平交道＆2027 預告 <span class="f-date">2026–2027</span></h4>
+        • 坐輪椅／代步車因人行道被擋改走馬路<b>不會被罰</b>；走路硬闖平交道重罰 <b>4,800 元</b>。<br/>
+        • 2027/01 起國道小車基本拖救費漲到 <b>1,800 元</b>（晚上再加收 500）。
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 3 句金句 -->
+  <div class="footer-gold">
+    <div class="gold-list">
+      <strong>📌 記住 3 句保命保荷包金句：</strong>
+      ① <b>不借車、不亂搭</b>（毒駕不問車主一律沒入）　
+      ② <b>有輪子特別是有電的，喝酒絕不碰</b>（拒測 2.4 萬＋公共危險）　
+      ③ <b>別踩 1 年 3 次回訓紅線</b>（再犯班 6～15 小時）
+    </div>
+    <div class="note-mini">道安講習專用教材<br/>2025–2026 修正彙整</div>
+  </div>
+</div>
+
+</body>
+</html>
