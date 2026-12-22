@@ -90,11 +90,118 @@
     padding: 5px 9px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     white-space: nowrap;
+    transition: all 0.18s;
   }
   .timeline-open-btn:hover { background: var(--accent); color: #0f172a; }
+  .timeline-open-btn.red-toggle {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  .timeline-open-btn.red-toggle.active {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: #fff;
+    border-color: #fecaca;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+  }
+
+  /* 紅字透視模式：一鍵讓全場鎖定所有紅字重點 */
+  body.red-focus-mode .new-detail,
+  body.red-focus-mode .scene-result,
+  body.red-focus-mode .life-card li,
+  body.red-focus-mode .quiz-exp {
+    color: rgba(148, 163, 184, 0.36) !important;
+  }
+  body.red-focus-mode .hl-red,
+  body.red-focus-mode .quiz-exp b,
+  body.red-focus-mode .scene-result strong,
+  body.red-focus-mode .new-detail b,
+  body.red-focus-mode .life-card b {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* 破冰提問彈窗 */
+  .icebreaker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(2, 6, 23, 0.8);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .icebreaker-backdrop.open { display: flex; }
+  .icebreaker-box {
+    background: linear-gradient(155deg, #1e293b, #0f172a);
+    border: 2px solid rgba(245, 158, 11, 0.65);
+    border-radius: 20px;
+    width: min(760px, 94vw);
+    padding: 24px 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  .icebreaker-q {
+    font-size: clamp(1.25rem, 2.3vh, 1.56rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.48;
+    margin: 14px 0;
+  }
+  .icebreaker-tip {
+    background: rgba(245, 158, 11, 0.14);
+    border-left: 4px solid var(--amber);
+    color: #fde68a;
+    padding: 12px 16px;
+    border-radius: 0 12px 12px 0;
+    font-size: 1.06rem;
+    line-height: 1.58;
+    display: none;
+    margin-bottom: 14px;
+  }
+  .icebreaker-tip.show { display: block; }
+
+  /* 🎯 講師投影雷射筆模式（pointer-events: none，不影響點擊與放大！） */
+  body.laser-mode, body.laser-mode * { cursor: none !important; }
+  .laser-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #ff2a2a 42%, rgba(239, 68, 68, 0.85) 70%, rgba(239, 68, 68, 0) 100%);
+    box-shadow: 0 0 8px 3px rgba(255, 42, 42, 0.9), 0 0 22px 8px rgba(239, 68, 68, 0.55);
+    pointer-events: none;
+    z-index: 10002;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  body.laser-mode .laser-dot.visible { opacity: 1; }
+  .laser-ripple {
+    position: fixed;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    margin-top: -8px;
+    border-radius: 50%;
+    border: 2.5px solid #ff4d4d;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
+    pointer-events: none;
+    z-index: 10001;
+    animation: laserRippleAnim 0.48s ease-out forwards;
+  }
+  @keyframes laserRippleAnim {
+    0% { transform: scale(0.8); opacity: 0.95; }
+    100% { transform: scale(3.4); opacity: 0; }
+  }
 
   .timer-box {
     display: flex;
@@ -821,6 +928,9 @@
     <button class="nav-btn" onclick="goStep(4)">5. 壓軸搶答 <span class="nav-time">4分</span></button>
   </nav>
   <div class="header-tools">
+    <button class="timeline-open-btn red-toggle" id="laserToggleBtn" onclick="toggleLaserMode()" title="開啟投影雷射筆（不影響點擊！快捷鍵：L）">🎯 雷射筆</button>
+    <button class="timeline-open-btn" onclick="openIcebreaker()" title="隨機抽一題生活破冰提問，一秒炒熱教室氣氛">🎲 破冰提問</button>
+    <button class="timeline-open-btn red-toggle" id="redFocusBtn" onclick="toggleRedFocus()" title="一鍵高亮全頁紅字重點（快捷鍵：R）">🔴 紅字透視</button>
     <button class="timeline-open-btn" onclick="openTimeline()">📅 時間軸</button>
     <button class="timeline-open-btn" onclick="toggleFullscreen()" title="一鍵切換全螢幕投影">⛶ 全螢幕</button>
     <div class="timer-box" title="20 分鐘授課倒數計時器">
@@ -1277,6 +1387,25 @@
   </div>
 </footer>
 
+<!-- 🎲 講師破冰快閃提問彈窗 -->
+<div class="icebreaker-backdrop" id="icebreakerModal" onclick="if(event.target===this) closeIcebreaker()" role="dialog" aria-modal="true" aria-label="現場破冰快閃提問">
+  <div class="icebreaker-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="brand-badge" style="font-size:0.86rem; padding:4px 12px;">🎲 現場破冰快閃提問</span>
+      <button class="ghost-btn" onclick="closeIcebreaker()">✕ 關閉</button>
+    </div>
+    <div class="icebreaker-q" id="icebreakerQ"></div>
+    <div class="icebreaker-tip" id="icebreakerTip"></div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="ghost-btn" id="toggleIceTipBtn" onclick="toggleIceTip()">💡 顯示講師接話提示</button>
+      <button class="cta-btn" style="padding:9px 18px;" onclick="nextIcebreaker()">🎲 再抽一題！</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🎯 投影雷射筆光點（點擊穿透） -->
+<div class="laser-dot" id="laserDot" aria-hidden="true"></div>
+
 <script>
 /* =====================================================================
    【日後擴充維護專區：COURSE_DATA】
@@ -1546,14 +1675,106 @@ const COURSE_DATA = {
     lbAlbum = null;
   }
 
+  // ===== 🎯 雷射筆（L）、🔴 紅字透視（R）、🎲 破冰提問 =====
+  const laserDot = document.getElementById('laserDot');
+  function toggleLaserMode() {
+    const on = document.body.classList.toggle('laser-mode');
+    const btn = document.getElementById('laserToggleBtn');
+    if (btn) {
+      btn.classList.toggle('active', on);
+      btn.textContent = on ? '🎯 雷射筆：開' : '🎯 雷射筆';
+    }
+    if (!on && laserDot) laserDot.classList.remove('visible');
+  }
+  document.addEventListener('mousemove', (e) => {
+    if (!document.body.classList.contains('laser-mode') || !laserDot) return;
+    laserDot.style.transform = `translate3d(${e.clientX - 8}px, ${e.clientY - 8}px, 0)`;
+    laserDot.classList.add('visible');
+  });
+  document.addEventListener('mouseleave', () => {
+    if (laserDot) laserDot.classList.remove('visible');
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (!document.body.classList.contains('laser-mode')) return;
+    const ripple = document.createElement('div');
+    ripple.className = 'laser-ripple';
+    ripple.style.left = `${e.clientX}px`;
+    ripple.style.top = `${e.clientY}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 500);
+  });
+
+  function toggleRedFocus() {
+    const on = document.body.classList.toggle('red-focus-mode');
+    const btn = document.getElementById('redFocusBtn');
+    if (btn) {
+      btn.classList.toggle('active', on);
+      btn.textContent = on ? '🔴 紅字透視：開' : '🔴 紅字透視';
+    }
+  }
+
+  const ICEBREAKERS = [
+    {
+      q: "Q1：跟朋友聚餐喝了兩杯啤酒，想說不開車、改租一台「橘色 YouBike 2.0E 電輔車」騎回家，警察抓到會怎麼罰？",
+      tip: "💡 講師接話：很多人以為腳踏車／YouBike 沒關係，但慢車酒駕一樣罰 1,200～2,400 元、拒測罰 4,800 元；若騎「微電車」甚至可能觸犯刑法公共危險罪＋扣車！"
+    },
+    {
+      q: "Q2：好朋友臨時借你的汽車去辦事，結果半路被查到「毒駕」或「拒測」——你覺得你這個車主會不會有事？",
+      tip: "💡 講師接話：連坐超狠！不只當場移置保管車輛，車牌還會直接吊扣 2 年，借車前真的要三思！"
+    },
+    {
+      q: "Q3：2026 年買新車想把前擋風玻璃隔熱紙貼「越黑越隱密」，現在法規有規定最低透光率嗎？",
+      tip: "💡 講師接話：2026/02/28 起新領牌車輛強制管制：前擋透光率需 ≥ 70%、前側窗需 ≥ 40%（計程車後窗也納管），貼太黑會領不到牌或驗車不過！"
+    },
+    {
+      q: "Q4：開車去桃園機場第一／二航廈接機，在接送區最多只能臨停幾分鐘？超過會怎樣？",
+      tip: "💡 講師接話：科技執法緊盯「3 分鐘」！超過直接開單，建議善用停車場前 30 分鐘免費等親友出來再會合最省錢。"
+    },
+    {
+      q: "Q5：家裡有長輩滿 70 歲了，現在高齡換照的年齡門檻是 75 歲還是 70 歲？",
+      tip: "💡 講師接話：2026 年 5 月起高齡換照下修至「70 歲」！須完成體檢、免費安全教育課程與危險感知體驗，有效期到 75 歲。"
+    },
+    {
+      q: "Q6：1 年內不小心「闖紅燈」累計幾次，就算罰單都繳完了，還是會被強制要求自費回訓上道安講習？",
+      tip: "💡 講師接話：2026/03/31 起，1 年內闖紅燈達 3 次（營業大型車 2 次）就強制自費回訓 3 小時！而且再犯班時數也拉長了。"
+    }
+  ];
+  let iceIdx = -1;
+  function showIcebreaker(idx) {
+    iceIdx = idx % ICEBREAKERS.length;
+    document.getElementById('icebreakerQ').textContent = ICEBREAKERS[iceIdx].q;
+    const tip = document.getElementById('icebreakerTip');
+    tip.textContent = ICEBREAKERS[iceIdx].tip;
+    tip.classList.remove('show');
+    document.getElementById('toggleIceTipBtn').textContent = '💡 顯示講師接話提示';
+  }
+  function openIcebreaker() {
+    showIcebreaker(iceIdx < 0 ? Math.floor(Math.random() * ICEBREAKERS.length) : iceIdx + 1);
+    document.getElementById('icebreakerModal').classList.add('open');
+  }
+  function closeIcebreaker() {
+    document.getElementById('icebreakerModal').classList.remove('open');
+  }
+  function nextIcebreaker() {
+    showIcebreaker(iceIdx + 1);
+  }
+  function toggleIceTip() {
+    const tip = document.getElementById('icebreakerTip');
+    const shown = tip.classList.toggle('show');
+    document.getElementById('toggleIceTipBtn').textContent = shown ? '🙈 隱藏接話提示' : '💡 顯示講師接話提示';
+  }
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeTimeline(); closeLightbox(); return; }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Escape') { closeTimeline(); closeLightbox(); closeIcebreaker(); return; }
+    if (e.key === 'l' || e.key === 'L') { toggleLaserMode(); return; }
+    if (e.key === 'r' || e.key === 'R') { toggleRedFocus(); return; }
+    if (document.getElementById('icebreakerModal').classList.contains('open')) return;
     if (document.getElementById('lightboxModal').classList.contains('open')) {
       if (e.key === 'ArrowRight') stepLightbox(1);
       if (e.key === 'ArrowLeft') stepLightbox(-1);
       return;
     }
-    if (e.target.tagName === 'INPUT') return;
     if (e.key === 'ArrowRight') nextStep();
     if (e.key === 'ArrowLeft') prevStep();
   });
