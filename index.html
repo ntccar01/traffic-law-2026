@@ -938,6 +938,82 @@
     font-size: 0.96rem; font-weight: 900; cursor: pointer;
   }
 
+  /* 🔍 整張圖卡聚焦放大（Card Spotlight） */
+  .cat-panel .info-card { cursor: zoom-in; position: relative; transition: border-color 0.2s, transform 0.2s; }
+  .cat-panel .info-card:hover { border-color: rgba(56, 189, 248, 0.72); }
+  .card-zoom-btn {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-left: 6px;
+    white-space: nowrap;
+    transition: all 0.18s;
+  }
+  .card-zoom-btn:hover { background: #38bdf8; color: #0b1120; }
+  .card-spotlight-backdrop {
+    position: fixed; inset: 0; z-index: 9500;
+    background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .card-spotlight-backdrop.open { display: flex; }
+  .card-spotlight-shell {
+    width: min(1040px, 93vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(155deg, #162238, #0f172a);
+    border: 2.5px solid rgba(56, 189, 248, 0.72);
+    border-radius: 22px;
+    padding: 22px 28px 26px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-spotlight-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    padding-bottom: 10px;
+  }
+  .card-spotlight-body .info-card {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: default !important;
+    box-shadow: none !important;
+  }
+  .card-spotlight-body .info-card h4 {
+    font-size: clamp(1.55rem, 3.1vh, 2.15rem) !important;
+    margin-bottom: 14px !important;
+  }
+  .card-spotlight-body .info-card .date-chip {
+    font-size: 1rem !important;
+    padding: 4px 12px !important;
+  }
+  .card-spotlight-body .info-card ul { gap: 14px !important; }
+  .card-spotlight-body .info-card li {
+    font-size: clamp(1.28rem, 2.5vh, 1.68rem) !important;
+    line-height: 1.62 !important;
+  }
+  .card-spotlight-body .info-card .photo-frame {
+    max-height: 38vh !important;
+    margin-bottom: 16px !important;
+  }
+  .card-spotlight-body .info-card .photo-frame img {
+    max-height: 38vh !important;
+    height: auto !important;
+    width: 100%;
+    object-fit: cover;
+  }
+  .card-spotlight-body .info-card .ebike-gallery { gap: 12px !important; margin-top: 16px !important; }
+  .card-spotlight-body .info-card .ebike-thumb img { height: 150px !important; }
+  .card-spotlight-body .card-zoom-btn { display: none !important; }
+  #imgLightbox, .lightbox-backdrop, .img-lightbox { z-index: 9999 !important; }
+
 </style>
 </head>
 <body>
@@ -2018,6 +2094,17 @@ const COURSE_DATA = {
   renderQuiz();
 </script>
 
+<!-- 🔍 整張圖卡聚焦放大彈窗 -->
+<div class="card-spotlight-backdrop" id="cardSpotlightModal" onclick="if(event.target===this) closeCardSpotlight()" role="dialog" aria-modal="true">
+  <div class="card-spotlight-shell">
+    <div class="card-spotlight-bar">
+      <span style="background:linear-gradient(135deg,#0284c7,#0d9488); color:#fff; font-size:0.92rem; font-weight:900; padding:5px 14px; border-radius:999px;">🔍 圖卡聚焦放大模式（點擊內部照片仍可再全螢幕放大）</span>
+      <button class="rs-tm-btn" onclick="closeCardSpotlight()">✕ 關閉放大 (ESC)</button>
+    </div>
+    <div class="card-spotlight-body" id="cardSpotlightBody"></div>
+  </div>
+</div>
+
 <!-- ⏱️ 自訂上課時間彈窗 -->
 <div class="rs-tm-backdrop" id="rsTimerModal" onclick="if(event.target===this) rsCloseTimerModal()" role="dialog" aria-modal="true">
   <div class="rs-tm-box">
@@ -2191,8 +2278,43 @@ const COURSE_DATA = {
     if (e.key === 'Escape') {
       if (document.getElementById('rsBreakAlertModal')?.classList.contains('open')) rsCloseBreakAlert();
       if (document.getElementById('rsTimerModal')?.classList.contains('open')) rsCloseTimerModal();
+      if (document.getElementById('cardSpotlightModal')?.classList.contains('open')) closeCardSpotlight();
     }
   });
+
+  // ===== 🔍 整張圖卡聚焦放大（Card Spotlight） =====
+  window.openCardSpotlight = function(cardEl) {
+    if (!cardEl) return;
+    const body = document.getElementById('cardSpotlightBody');
+    body.innerHTML = '';
+    const clone = cardEl.cloneNode(true);
+    body.appendChild(clone);
+    document.getElementById('cardSpotlightModal').classList.add('open');
+  };
+  window.closeCardSpotlight = function() {
+    document.getElementById('cardSpotlightModal')?.classList.remove('open');
+  };
+  (function initCardSpotlights() {
+    document.querySelectorAll('.cat-panel .info-card').forEach(card => {
+      const h4 = card.querySelector('h4');
+      if (h4 && !h4.querySelector('.card-zoom-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-zoom-btn';
+        btn.textContent = '🔍 放大此卡';
+        btn.title = '將整張圖卡放大至全螢幕投影';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCardSpotlight(card);
+        });
+        h4.appendChild(btn);
+      }
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.photo-frame, .ebike-thumb, .mini-thumb, button, a, input, select, textarea')) return;
+        openCardSpotlight(card);
+      });
+    });
+  })();
 
 </script>
 </body>
