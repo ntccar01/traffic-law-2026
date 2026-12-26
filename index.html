@@ -911,6 +911,33 @@
     .brand-badge { display: none; }
     .nav-time { display: none; }
   }
+
+  /* ⏱️ 自訂上課時間與休息提醒彈窗（全系列通用） */
+  .rs-tm-backdrop {
+    position: fixed; inset: 0; z-index: 9800;
+    background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .rs-tm-backdrop.open { display: flex; }
+  .rs-tm-box {
+    background: linear-gradient(155deg, #1e293b, #0f172a);
+    border: 2px solid rgba(245, 158, 11, 0.65); border-radius: 20px;
+    width: min(540px, 94vw); padding: 22px 24px; color: #f8fafc;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68);
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+  .rs-tm-btn {
+    background: rgba(30, 41, 59, 0.9); color: #f8fafc;
+    border: 1.5px solid #334155; border-radius: 10px;
+    padding: 7px 13px; font-size: 0.92rem; font-weight: 800; cursor: pointer;
+  }
+  .rs-tm-btn:hover { border-color: #f59e0b; color: #fde047; }
+  .rs-tm-cta {
+    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0b1120;
+    border: none; border-radius: 10px; padding: 9px 18px;
+    font-size: 0.96rem; font-weight: 900; cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -935,8 +962,9 @@
     <button class="timeline-open-btn" onclick="openTimeline()">📅 時間軸</button>
     <button class="timeline-open-btn" onclick="toggleFullscreen()" title="一鍵切換全螢幕投影">⛶ 全螢幕</button>
     <div class="timer-box" title="20 分鐘授課倒數計時器">
-      <span class="timer-display" id="timerDisplay">20:00</span>
+      <span class="timer-display" id="timerDisplay" onclick="rsOpenTimerModal()" style="cursor:pointer;" title="點擊自訂上課時間">20:00</span>
       <button class="timer-btn" id="timerToggle" onclick="toggleTimer()">開始</button>
+      <button class="timer-btn" onclick="rsOpenTimerModal()" title="自訂上課時間與休息提醒">⚙️</button>
       <button class="timer-btn" onclick="resetTimer()">重設</button>
     </div>
   </div>
@@ -1988,6 +2016,184 @@ const COURSE_DATA = {
   }
   function restartQuiz() { qIdx = 0; qScore = 0; renderQuiz(); }
   renderQuiz();
+</script>
+
+<!-- ⏱️ 自訂上課時間彈窗 -->
+<div class="rs-tm-backdrop" id="rsTimerModal" onclick="if(event.target===this) rsCloseTimerModal()" role="dialog" aria-modal="true">
+  <div class="rs-tm-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <span style="background:linear-gradient(135deg,#0284c7,#0d9488); color:#fff; font-size:0.9rem; font-weight:900; padding:5px 14px; border-radius:999px;">⏱️ 講師自訂上課時間與休息提醒</span>
+      <button class="rs-tm-btn" onclick="rsCloseTimerModal()">✕ 關閉</button>
+    </div>
+    <div style="font-size:0.92rem; color:#cbd5e1; font-weight:800; margin-bottom:8px;">⚡ 快速套用常用節數：</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <button class="rs-tm-btn" onclick="rsSetCustomInput(15)">15 分</button>
+      <button class="rs-tm-btn" onclick="rsSetCustomInput(20)">20 分</button>
+      <button class="rs-tm-btn" onclick="rsSetCustomInput(30)">30 分</button>
+      <button class="rs-tm-btn" onclick="rsSetCustomInput(40)">40 分</button>
+      <button class="rs-tm-btn" onclick="rsSetCustomInput(50)">50 分</button>
+      <button class="rs-tm-btn" onclick="rsSetCustomInput(60)">60 分</button>
+    </div>
+    <div style="background:rgba(15,23,42,0.85); border:1.5px solid #334155; border-radius:14px; padding:13px; margin-bottom:13px;">
+      <div style="font-size:0.92rem; color:#fde047; font-weight:900; margin-bottom:8px;">🎚️ 自行輸入上課分鐘數（1～180 分鐘）：</div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="rs-tm-btn" onclick="rsAdjustCustomInput(-5)">－5 分</button>
+        <input id="rsCustomMinsInput" type="number" min="1" max="180" value="20" style="width:88px; text-align:center; font-size:1.3rem; font-weight:900; background:#0b1120; color:#fde047; border:2px solid #f59e0b; border-radius:10px; padding:6px 8px;" />
+        <span style="font-weight:900; color:#e2e8f0;">分鐘</span>
+        <button class="rs-tm-btn" onclick="rsAdjustCustomInput(5)">＋5 分</button>
+        <button class="rs-tm-btn" style="margin-left:auto; border-color:#38bdf8; color:#7dd3fc;" onclick="rsAddLiveMinutes(5)">⚡ 課中 +5 分</button>
+      </div>
+    </div>
+    <div style="background:rgba(15,23,42,0.85); border:1.5px solid #334155; border-radius:14px; padding:12px 13px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.92rem; font-weight:800; color:#e2e8f0; cursor:pointer;">
+        <input type="checkbox" id="rsBreakSoundChk" checked style="width:18px; height:18px;" />
+        🔔 時間到播放輕柔叮咚提示音＋彈出休息提醒
+      </label>
+      <input id="rsBreakMsgInput" type="text" value="☕ 本節課時間到！建議讓學員休息 10 分鐘，起身喝水活動一下～" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-size:0.9rem; font-weight:700;" />
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="rs-tm-btn" onclick="rsApplyCustomTimer(false)">套用時間</button>
+      <button class="rs-tm-cta" onclick="rsApplyCustomTimer(true)">▶ 套用並立即開始倒數</button>
+    </div>
+  </div>
+</div>
+
+<!-- ☕ 時間到：學員休息提醒彈窗 -->
+<div class="rs-tm-backdrop" id="rsBreakAlertModal" role="dialog" aria-modal="true">
+  <div class="rs-tm-box" style="max-width:580px; text-align:center; border-color:#22c55e;">
+    <div style="font-size:3.5rem; line-height:1; margin-bottom:8px;">☕</div>
+    <h2 style="font-size:clamp(1.6rem,3vw,2.1rem); font-weight:900; color:#fde047; margin-bottom:10px;">本節課時間到囉！</h2>
+    <div id="rsBreakAlertText" style="font-size:1.18rem; color:#f8fafc; font-weight:800; line-height:1.55; margin-bottom:16px;">
+      ☕ 本節課時間到！建議讓學員休息 10 分鐘，起身喝水活動一下～
+    </div>
+    <div id="rsBreakClockBox" style="display:none; background:rgba(15,23,42,0.92); border:2px solid #22c55e; border-radius:16px; padding:16px; margin-bottom:16px;">
+      <div style="font-size:0.96rem; color:#86efac; font-weight:900; margin-bottom:4px;">🌿 下課休息倒數中（時間到請準時回座）</div>
+      <div id="rsBreakClockDisplay" style="font-size:clamp(2.8rem,7vh,4.2rem); font-weight:900; color:#fde047; letter-spacing:3px;">10:00</div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="rs-tm-cta" style="background:linear-gradient(135deg,#16a34a,#0d9488); color:#fff;" id="rsStartBreakBtn" onclick="rsStartBreakCountdown(10)">☕ 啟動 10 分鐘下課休息倒數</button>
+      <button class="rs-tm-btn" onclick="rsExtendClassFromAlert(5)">➕ 再延長 5 分鐘繼續講</button>
+      <button class="rs-tm-btn" onclick="rsCloseBreakAlert()">✕ 知道了，關閉提醒</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+  // ===== ⏱️ 自訂上課時間與休息提醒模組 =====
+  let rsPresetMins = 20, rsBreakTimerId = null, rsBreakSecsLeft = 600;
+  function rsPlayGentleChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.22 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.22); osc.stop(ctx.currentTime + i * 0.22 + 0.6);
+      });
+    } catch (e) {}
+  }
+  function rsOnClassTimeUp() {
+    clearInterval(timerId); timerId = null;
+    const tb = document.getElementById('timerToggle'); if (tb) tb.textContent = '時間到';
+    const chk = document.getElementById('rsBreakSoundChk');
+    if (!chk || chk.checked) {
+      rsPlayGentleChime();
+      const msg = document.getElementById('rsBreakMsgInput')?.value?.trim() || '☕ 本節課時間到！建議讓學員休息 10 分鐘，起身喝水活動一下～';
+      document.getElementById('rsBreakAlertText').textContent = msg;
+      document.getElementById('rsBreakClockBox').style.display = 'none';
+      document.getElementById('rsStartBreakBtn').style.display = 'inline-flex';
+      document.getElementById('rsBreakAlertModal').classList.add('open');
+    }
+  }
+  // 覆寫計時器核心以支援自訂分鐘與時間到休息提醒
+  window.toggleTimer = function() {
+    const btn = document.getElementById('timerToggle');
+    if (timerId) { clearInterval(timerId); timerId = null; btn.textContent = '繼續'; }
+    else {
+      if (timeLeft <= 0) { timeLeft = rsPresetMins * 60; renderTimer(); }
+      timerId = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--; renderTimer();
+          if (timeLeft === 0) rsOnClassTimeUp();
+        }
+      }, 1000);
+      btn.textContent = '暫停';
+    }
+  };
+  window.resetTimer = function() {
+    clearInterval(timerId); timerId = null; timeLeft = rsPresetMins * 60;
+    const tb = document.getElementById('timerToggle'); if (tb) tb.textContent = '開始';
+    renderTimer();
+  };
+  window.rsOpenTimerModal = function() {
+    const inp = document.getElementById('rsCustomMinsInput');
+    if (inp) inp.value = Math.max(1, Math.round(timeLeft / 60) || rsPresetMins);
+    document.getElementById('rsTimerModal').classList.add('open');
+  };
+  window.rsCloseTimerModal = function() { document.getElementById('rsTimerModal').classList.remove('open'); };
+  window.rsSetCustomInput = function(m) { document.getElementById('rsCustomMinsInput').value = m; };
+  window.rsAdjustCustomInput = function(d) {
+    const inp = document.getElementById('rsCustomMinsInput');
+    inp.value = Math.max(1, Math.min(180, (parseInt(inp.value, 10) || rsPresetMins) + d));
+  };
+  window.rsApplyCustomTimer = function(autoStart) {
+    const raw = parseInt(document.getElementById('rsCustomMinsInput').value, 10);
+    rsPresetMins = isNaN(raw) ? 20 : Math.max(1, Math.min(180, raw));
+    if (typeof presetMins !== 'undefined') presetMins = rsPresetMins;
+    
+    resetTimer();
+    rsCloseTimerModal();
+    if (autoStart) toggleTimer();
+  };
+  window.rsAddLiveMinutes = function(d) {
+    timeLeft = Math.max(60, timeLeft + d * 60);
+    renderTimer();
+    rsCloseTimerModal();
+  };
+  window.rsStartBreakCountdown = function(mins) {
+    clearInterval(rsBreakTimerId); rsBreakSecsLeft = mins * 60;
+    document.getElementById('rsBreakClockBox').style.display = 'block';
+    document.getElementById('rsStartBreakBtn').style.display = 'none';
+    const upd = () => {
+      const m = String(Math.floor(rsBreakSecsLeft / 60)).padStart(2, '0');
+      const s = String(rsBreakSecsLeft % 60).padStart(2, '0');
+      document.getElementById('rsBreakClockDisplay').textContent = `${m}:${s}`;
+    };
+    upd();
+    rsBreakTimerId = setInterval(() => {
+      if (rsBreakSecsLeft > 0) {
+        rsBreakSecsLeft--; upd();
+        if (rsBreakSecsLeft === 0) {
+          clearInterval(rsBreakTimerId); rsBreakTimerId = null;
+          rsPlayGentleChime();
+          document.getElementById('rsBreakClockDisplay').textContent = '準備上課！';
+        }
+      }
+    }, 1000);
+  };
+  window.rsExtendClassFromAlert = function(mins) {
+    rsCloseBreakAlert();
+    timeLeft = mins * 60;
+    renderTimer();
+    toggleTimer();
+  };
+  window.rsCloseBreakAlert = function() {
+    clearInterval(rsBreakTimerId); rsBreakTimerId = null;
+    document.getElementById('rsBreakAlertModal').classList.remove('open');
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (document.getElementById('rsBreakAlertModal')?.classList.contains('open')) rsCloseBreakAlert();
+      if (document.getElementById('rsTimerModal')?.classList.contains('open')) rsCloseTimerModal();
+    }
+  });
+
 </script>
 </body>
 </html>
